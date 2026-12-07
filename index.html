@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:white;font-family:Arial}
+header{padding:22px;background:#17243a;text-align:center}
+h1{color:#38bdf8;margin:5px}
+main{padding:16px;max-width:650px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{padding:17px;border:1px solid #34445e;border-radius:13px;background:#192940;color:white;font-size:16px}
+button:active{background:#17658b}
+section{margin-top:18px;background:#17243a;padding:16px;border-radius:15px}
+textarea{width:100%;height:120px;padding:12px;border-radius:10px;background:#0b1220;color:white;border:1px solid #40516b}
+#output{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:15px;color:#38bdf8}
+.run{background:#38bdf8;color:#07111d;font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ CIRCUIT AI</h1>
+<p>Your All-in-One AI Studio</p>
+</header>
+<main>
+<div class="grid">
+<button onclick="tool('chat')">💬 AI Chat</button>
+<button onclick="tool('study')">📚 Study Helper</button>
+<button onclick="tool('image')">🖼️ Image Studio</button>
+<button onclick="tool('video')">🎬 Video Studio</button>
+<button onclick="tool('voice')">🔊 Hindi Voice</button>
+<button onclick="tool('calc')">🧮 Calculator</button>
+</div>
+
+<section>
+<h2 id="heading">Welcome to Circuit AI</h2>
+<p id="description">Choose your tool above.</p>
+<textarea id="input" placeholder="Type something here..."></textarea>
+<br>
+<button class="run" onclick="runTool()">Run Tool</button>
+<div id="output"></div>
+</section>
+</main>
+
+<script>
+let current="home";
+
+function tool(name){
+current=name;
+let titles={
+chat:"AI Chat",
+study:"Study Helper",
+image:"Image Studio",
+video:"Video Studio",
+voice:"Hindi Voice Generator",
+calc:"Calculator"
+};
+document.getElementById("heading").innerText=titles[name];
+document.getElementById("description").innerText=
+"Enter your request below and tap Run Tool.";
+document.getElementById("output").innerText="";
+}
+
+function runTool(){
+let v=document.getElementById("input").value.trim();
+let out=document.getElementById("output");
+
+if(!v){out.innerText="Please enter something first.";return;}
+
+if(current==="voice"){
+if("speechSynthesis" in window){
+let speech=new SpeechSynthesisUtterance(v);
+speech.lang="hi-IN";
+speechSynthesis.speak(speech);
+out.innerText="Voice started.";
+}else out.innerText="Voice not supported.";
+return;
+}
+
+if(current==="calc"){
+if(!/^[0-9+\-*/().%\s]+$/.test(v)){
+out.innerText="Invalid calculation.";return;
+}
+try{
+out.innerText="Answer: "+Function("return ("+v+")")();
+}catch(e){out.innerText="Check your calculation.";}
+return;
+}
+
+let messages={
+chat:"AI Chat demo. Live AI connection is not added yet. Your message: ",
+study:"Create exam notes and important questions about: ",
+image:"Image generation prompt: ",
+video:"Video production brief: ",
+home:"Welcome: "
+};
+
+out.innerText=messages[current]+v;
+}
+</script>
+</body>
+</html>
