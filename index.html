@@ -1,12 +1,108 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:white;font-family:Arial}
+header{text-align:center;padding:22px;background:#14243b}
+h1{color:#38bdf8;margin:5px}
+main{max-width:700px;margin:auto;padding:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,select{padding:14px;border-radius:12px;border:1px solid #40516b;background:#1b304b;color:white;font-size:15px}
+button:active{background:#087ca8}
+section{background:#14243b;padding:16px;margin-top:15px;border-radius:15px}
+textarea,input{width:100%;padding:13px;margin:8px 0;background:#08111f;color:white;border:1px solid #40516b;border-radius:10px}
+textarea{height:110px}
+select{width:100%;margin:8px 0}
+.run{background:#38bdf8;color:#07111d;font-weight:bold}
+#output{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere;margin-top:12px}
+.small{font-size:13px;color:#bdcde0}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ CIRCUIT AI</h1>
+<p>Your Personal AI Studio</p>
+</header>
+<main>
+<div class="grid">
+<button onclick="show('video')">🎬 Video Studio</button>
+<button onclick="show('voice')">🎙️ Voice Studio</button>
+<button onclick="show('study')">📚 Study Helper</button>
+<button onclick="show('chat')">💬 AI Chat</button>
+<button onclick="show('image')">🎨 Image Prompt</button>
+<button onclick="show('calc')">🧮 Calculator</button>
+</div>
+
+<section>
+<h2 id="heading">Welcome to Circuit AI</h2>
+<p id="description">Choose your tool above.</p>
+
+<label>Enter your text or topic</label>
+<textarea id="topic" placeholder="Yahan apna topic ya dialogue likho..."></textarea>
+
+<div id="durationBox">
+<label>Video duration (1–300 seconds)</label>
+<input type="number" id="duration" min="1" max="300" value="60">
+</div>
+
+<button class="run" onclick="generate()">Generate</button>
+<div id="output"></div>
+<button onclick="downloadText()">⬇ Download Text</button>
+</section>
+
+<section id="voiceBox">
+<h2>🎙️ Character Voice</h2>
+<select id="character">
+<option value="narrator">Narrator</option>
+<option value="hero">Bijli Veer</option>
+<option value="alien">Golu Alien</option>
+<option value="chacha">Chacha</option>
+<option value="boy">Pappu</option>
+</select>
+<label>Voice Speed</label>
+<input id="speed" type="range" min="0.6" max="1.5" step="0.1" value="1">
+<button class="run" onclick="speak()">▶ Play Voice</button>
+<button onclick="stopVoice()">⏹ Stop</button>
+<p id="voiceStatus" class="small">Phone Hindi voice support required.</p>
+</section>
+</main>
+
+<script>
+let current="home";
+let generated="";
+
+function show(name){
+current=name;
+let data={
+video:["🎬 Video Studio","Create a video script from 1 second to 5 minutes."],
+voice:["🎙️ Voice Studio","Write a dialogue and play it using phone voice."],
+study:["📚 Study Helper","Enter an electrical engineering topic."],
+chat:["💬 AI Chat","Local demo. Live AI connection is not added."],
+image:["🎨 Image Prompt","Create a prompt for an image generator."],
+calc:["🧮 Calculator","Enter a calculation, e.g. 25*4+10."]
+};
+document.getElementById("heading").innerText=data[name][0];
+document.getElementById("description").innerText=data[name][1];
+document.getElementById("durationBox").style.display=name==="video"?"block":"none";
+document.getElementById("voiceBox").style.display=name==="voice"?"block":"none";
+document.getElementById("topic").placeholder=
+name==="calc"?"Example: 25*4+10":"Enter your topic or dialogue...";
+document.getElementById("output").innerText="";
+}
+
+function generate(){
+let v=document.getElementById("topic").value.trim();
+let out=document.getElementById("output");
+if(!v){out.innerText="Please enter something first.";return;}
 
 if(current==="voice"){
-if("speechSynthesis" in window){
-let speech=new SpeechSynthesisUtterance(v);
-speech.lang="hi-IN";
-speechSynthesis.speak(speech);
-out.innerText="Voice started.";
-}else out.innerText="Voice not supported.";
+document.getElementById("voiceBox").style.display="block";
+speakText(v);
 return;
 }
 
@@ -15,20 +111,80 @@ if(!/^[0-9+\-*/().%\s]+$/.test(v)){
 out.innerText="Invalid calculation.";return;
 }
 try{
-out.innerText="Answer: "+Function("return ("+v+")")();
+let result=Function('"use strict";return ('+v+')')();
+out.innerText=Number.isFinite(result)?"Answer: "+result:"Invalid result.";
 }catch(e){out.innerText="Check your calculation.";}
 return;
 }
 
-let messages={
-chat:"AI Chat demo. Live AI connection is not added yet. Your message: ",
-study:"Create exam notes and important questions about: ",
-image:"Image generation prompt: ",
-video:"Video production brief: ",
-home:"Welcome: "
-};
+if(current==="video"){
+let d=Number(document.getElementById("duration").value);
+if(!Number.isInteger(d)||d<1||d>300){
+out.innerText="Duration must be 1 to 300 seconds.";return;
+}
+let count=Math.max(1,Math.ceil(d/10));
+let lines=["CIRCUIT AI VIDEO PLAN","Topic: "+v,"Duration: "+d+" seconds","Format: Vertical 9:16",""];
+for(let i=1;i<=count;i++){
+let start=Math.floor((i-1)*d/count);
+let end=Math.floor(i*d/count);
+lines.push("SCENE "+i+" ("+start+"-"+end+" sec)");
+lines.push("Visual: "+v);
+lines.push("Camera: Cinematic vertical shot");
+lines.push("Audio: Narration and dialogue");
+lines.push("");
+}
+generated=lines.join("\n");
+out.innerText=generated;
+return;
+}
 
-out.innerText=messages[current]+v;
+let messages={
+chat:"AI Chat demo. Live AI is not connected. Your message: ",
+study:"Study notes topic: ",
+image:"Image generation prompt: "
+};
+out.innerText=(messages[current]||"Circuit AI: ")+v;
+}
+
+function speakText(v){
+if(!("speechSynthesis" in window)){
+document.getElementById("voiceStatus").innerText="Voice not supported.";
+return;
+}
+speechSynthesis.cancel();
+let c=document.getElementById("character").value;
+let pitch={narrator:1,hero:0.85,alien:1.5,chacha:0.7,boy:1.3}[c];
+let speech=new SpeechSynthesisUtterance(v);
+speech.lang="hi-IN";
+speech.rate=Number(document.getElementById("speed").value);
+speech.pitch=pitch;
+let voices=speechSynthesis.getVoices();
+let hindi=voices.find(x=>x.lang.toLowerCase().startsWith("hi"));
+if(hindi)speech.voice=hindi;
+speech.onstart=()=>document.getElementById("voiceStatus").innerText="Voice playing...";
+speech.onend=()=>document.getElementById("voiceStatus").innerText="Voice finished.";
+speechSynthesis.speak(speech);
+}
+
+function speak(){
+let v=document.getElementById("topic").value.trim();
+if(!v){document.getElementById("voiceStatus").innerText="Write a dialogue first.";return;}
+speakText(v);
+}
+
+function stopVoice(){
+if("speechSynthesis" in window)speechSynthesis.cancel();
+document.getElementById("voiceStatus").innerText="Voice stopped.";
+}
+
+function downloadText(){
+let text=generated||document.getElementById("output").innerText;
+if(!text.trim()){alert("Generate something first.");return;}
+let blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;a.download="CircuitAI.txt";a.click();
+URL.revokeObjectURL(url);
 }
 </script>
 </body>
